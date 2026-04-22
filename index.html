@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Math 10.2 – Venn &amp; Carroll Diagrams</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:#1e2a5e;--orange:#ff6b35;--teal:#00c2a8;--yellow:#ffd166;
+  --purple:#9b5de5;--pink:#f72585;--green:#06d6a0;--sky:#4cc9f0;
+  --cream:#fffbf0;--card:#ffffff;--shadow:rgba(30,42,94,0.13);
+  --nav-w:88px;--radius:18px;--font-head:'Fredoka One',cursive;
+  --font-body:'Nunito',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;background:var(--cream);font-family:var(--font-body);}
+
+/* ── LAYOUT ── */
+#app{display:flex;height:100vh;width:100vw;}
+
+/* ── LEFT NAV ── */
+#sidenav{
+  width:var(--nav-w);min-width:var(--nav-w);height:100vh;
+  background:var(--navy);display:flex;flex-direction:column;
+  align-items:center;padding:10px 6px;gap:6px;
+  overflow-y:auto;overflow-x:hidden;z-index:100;
+  box-shadow:3px 0 16px rgba(0,0,0,.25);flex-shrink:0;
+}
+#sidenav .logo{font-family:var(--font-head);color:var(--yellow);
+  font-size:13px;text-align:center;padding:4px 0 8px;line-height:1.2;}
+.nav-btn{
+  width:72px;min-height:64px;border-radius:14px;border:none;
+  background:rgba(255,255,255,.1);color:#fff;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:3px;padding:6px 4px;
+  font-family:var(--font-body);font-size:10.5px;font-weight:700;
+  transition:all .2s;touch-action:manipulation;text-align:center;
+  line-height:1.2;
+}
+.nav-btn .icon{font-size:22px;line-height:1;}
+.nav-btn:active,.nav-btn.active{
+  background:var(--orange);transform:scale(.96);
+  box-shadow:0 0 0 3px var(--yellow);
+}
+.nav-sep{width:48px;height:2px;background:rgba(255,255,255,.15);
+  border-radius:2px;margin:2px 0;}
+.prev-next{display:flex;flex-direction:column;gap:5px;margin-top:auto;padding-top:8px;}
+.pn-btn{width:68px;height:42px;border-radius:12px;border:none;
+  background:rgba(255,255,255,.18);color:#fff;font-size:20px;
+  cursor:pointer;touch-action:manipulation;transition:all .2s;}
+.pn-btn:active{background:var(--teal);transform:scale(.93);}
+#progress-bar-wrap{width:60px;height:6px;background:rgba(255,255,255,.2);
+  border-radius:4px;margin:4px 0;}
+#progress-bar{height:6px;background:var(--yellow);border-radius:4px;
+  transition:width .4s;}
+#prog-label{color:rgba(255,255,255,.7);font-size:10px;font-weight:700;}
+
+/* ── MAIN CONTENT ── */
+#main{flex:1;height:100vh;overflow-y:auto;overflow-x:hidden;
+  scroll-behavior:smooth;position:relative;}
+.section{
+  min-height:100vh;display:none;flex-direction:column;
+  align-items:center;padding:28px 32px 40px;
+  position:relative;
+}
+.section.active{display:flex;}
+
+/* ── DECORATIVE BG DOTS ── */
+.section::before{
+  content:'';position:fixed;top:0;right:0;width:340px;height:340px;
+  border-radius:50%;opacity:.06;pointer-events:none;z-index:0;
+  background:var(--purple);transform:translate(30%,-30%);
+}
+
+/* ── SECTION HEADER ── */
+.s-header{
+  width:100%;max-width:900px;display:flex;align-items:center;
+  gap:16px;margin-bottom:20px;position:relative;z-index:1;
+}
+.s-badge{
+  min-width:56px;height:56px;border-radius:16px;display:flex;
+  align-items:center;justify-content:center;font-size:28px;
+  flex-shrink:0;box-shadow:0 4px 12px var(--shadow);
+}
+.s-title{font-family:var(--font-head);font-size:clamp(24px,3.5vw,38px);
+  color:var(--navy);line-height:1.1;}
+.s-subtitle{font-size:clamp(14px,1.8vw,18px);color:#555;
+  font-weight:600;margin-top:2px;}
+
+/* ── CARDS ── */
+.card{
+  background:var(--card);border-radius:var(--radius);
+  padding:22px 26px;box-shadow:0 4px 20px var(--shadow);
+  width:100%;max-width:900px;margin-bottom:18px;
+  position:relative;z-index:1;
+}
+.card.teal-bg{background:linear-gradient(135deg,#e0faf7,#f0fffd);}
+.card.yellow-bg{background:linear-gradient(135deg,#fff8e0,#fffbf0);}
+.card.purple-bg{background:linear-gradient(135deg,#f3edff,#faf7ff);}
+.card h3{font-family:var(--font-head);font-size:clamp(18px,2.2vw,26px);
+  color:var(--navy);margin-bottom:10px;}
+.card p,.card li{font-size:clamp(14px,1.7vw,19px);color:#333;
+  line-height:1.6;font-weight:600;}
+.card ul{padding-left:22px;margin-top:6px;}
+.card li{margin-bottom:4px;}
+
+/* teacher prompt */
+.teacher-tip{
+  background:linear-gradient(135deg,#fff3cd,#fff8e7);
+  border-left:5px solid var(--yellow);border-radius:12px;
+  padding:14px 18px;margin:14px 0;font-size:clamp(13px,1.5vw,16px);
+  color:#5a4400;font-weight:700;
+}
+.teacher-tip::before{content:'👩\200d🏫 Teacher: ';}
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  gap:8px;padding:14px 28px;border-radius:14px;border:none;
+  font-family:var(--font-body);font-size:clamp(15px,1.8vw,20px);
+  font-weight:800;cursor:pointer;touch-action:manipulation;
+  transition:all .18s;box-shadow:0 4px 12px var(--shadow);
+}
+.btn-orange{background:var(--orange);color:#fff;}
+.btn-teal{background:var(--teal);color:#fff;}
+.btn-purple{background:var(--purple);color:#fff;}
+.btn:active{transform:scale(.94);filter:brightness(.93);}
+
+/* ── HOME (#s0) ── */
+#s0{
+  background:linear-gradient(155deg,#1e2a5e 0%,#2d3d8e 50%,#1a3a6e 100%);
+  justify-content:center;
+}
+#s0::before{display:none;}
+.home-deco{position:absolute;font-size:100px;opacity:.06;pointer-events:none;
+  font-family:var(--font-head);}
+.home-title{font-family:var(--font-head);font-size:clamp(32px,5vw,62px);
+  color:#fff;text-align:center;line-height:1.15;margin-bottom:10px;}
+.home-unit{font-size:clamp(14px,1.8vw,20px);color:rgba(255,255,255,.75);
+  font-weight:700;letter-spacing:.5px;text-align:center;margin-bottom:8px;}
+.home-icons{font-size:clamp(40px,6vw,72px);margin:18px 0;text-align:center;}
+.home-card{
+  background:rgba(255,255,255,.13);border:2px solid rgba(255,255,255,.28);
+  border-radius:20px;padding:22px 32px;text-align:center;
+  max-width:540px;margin:10px auto;backdrop-filter:blur(6px);
+}
+.home-card p{color:rgba(255,255,255,.95);font-size:clamp(15px,2vw,20px);
+  font-weight:700;line-height:1.5;}
+.home-targets{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;
+  margin:16px 0;}
+.target-pill{background:rgba(255,255,255,.18);border-radius:30px;
+  padding:8px 18px;color:#fff;font-size:clamp(13px,1.5vw,16px);
+  font-weight:700;border:2px solid rgba(255,255,255,.3);}
+
+/* ── WARM UP ── */
+.animal-grid{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;
+  margin:14px 0;}
+.animal-card{
+  width:clamp(90px,12vw,118px);height:clamp(90px,12vw,118px);
+  border-radius:16px;background:var(--card);border:4px solid #e0e0e0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:pointer;touch-action:manipulation;transition:all .2s;
+  font-size:clamp(32px,5vw,46px);font-weight:700;box-shadow:0 2px 10px var(--shadow);
+  position:relative;user-select:none;
+}
+.animal-card span.lbl{font-size:11px;font-weight:800;color:#555;margin-top:4px;}
+.animal-card.sel-wings{border-color:var(--sky);background:#eaf8ff;
+  transform:scale(1.07);box-shadow:0 0 0 4px var(--sky);}
+.animal-card.sel-big{border-color:var(--purple);background:#f5eeff;
+  transform:scale(1.07);box-shadow:0 0 0 4px var(--purple);}
+.wu-q{font-family:var(--font-head);font-size:clamp(18px,2.5vw,28px);
+  color:var(--navy);margin:10px 0 6px;}
+.wu-result{font-size:clamp(14px,1.8vw,20px);font-weight:800;
+  padding:10px 18px;border-radius:12px;display:none;margin-top:10px;}
+.wu-result.show{display:block;}
+.wu-result.ok{background:#e0fff5;color:#007a50;}
+.wu-result.err{background:#fff0f0;color:#c0000a;}
+
+/* ── VENN DIAGRAM EXAMPLE ── */
+.venn-example-wrap{
+  display:flex;justify-content:center;overflow-x:auto;
+  margin:18px 0;padding-bottom:6px;
+}
+.venn-example-inner{
+  position:relative;width:500px;height:230px;flex-shrink:0;
+}
+.ve-circle{
+  position:absolute;top:15px;width:270px;height:200px;border-radius:50%;
+}
+.ve-circle-a{
+  left:10px;
+  background:rgba(255,107,53,.18);border:5px solid var(--orange);
+}
+.ve-circle-b{
+  right:10px;
+  background:rgba(0,194,168,.18);border:5px solid var(--teal);
+}
+.ve-lbl{
+  position:absolute;font-family:var(--font-head);
+  font-size:15px;text-align:center;line-height:1.3;pointer-events:none;
+}
+.ve-lbl-a{left:26px;top:92px;width:90px;color:var(--orange);}
+.ve-lbl-b{right:26px;top:92px;width:90px;color:var(--teal);}
+.ve-lbl-mid{left:208px;top:72px;width:80px;color:var(--purple);font-size:12px;}
+.ve-emoji{position:absolute;font-size:26px;line-height:1;pointer-events:none;}
+.ve-outside{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);
+  font-size:13px;font-weight:800;color:#888;white-space:nowrap;}
+
+/* ── CARROLL EXPLAIN ── */
+.carroll-explain{
+  display:grid;grid-template-columns:auto 1fr 1fr;
+  grid-template-rows:auto 1fr 1fr;gap:4px;
+  max-width:500px;margin:16px auto;font-size:clamp(13px,1.7vw,17px);
+}
+.ce-corner{background:transparent;}
+.ce-col-hd{background:var(--teal);color:#fff;font-family:var(--font-head);
+  text-align:center;padding:10px 8px;border-radius:10px;font-size:clamp(12px,1.5vw,16px);}
+.ce-row-hd{background:var(--orange);color:#fff;font-family:var(--font-head);
+  display:flex;align-items:center;justify-content:center;
+  padding:8px 10px;border-radius:10px;
+  writing-mode:horizontal-tb;font-size:clamp(12px,1.5vw,16px);}
+.ce-cell{background:#f8f8f8;border:3px solid #e0e0e0;border-radius:10px;
+  min-height:70px;display:flex;align-items:center;justify-content:center;
+  font-size:clamp(22px,3vw,32px);text-align:center;flex-wrap:wrap;gap:4px;
+  padding:6px;}
+
+/* ── ACTIVITY 1 – VENN SORT ── */
+.number-bank{
+  display:flex;flex-wrap:wrap;gap:10px;justify-content:center;
+  margin:12px 0;padding:14px;
+  background:#f0f4ff;border-radius:16px;min-height:70px;
+}
+.num-tile{
+  width:clamp(54px,7vw,70px);height:clamp(54px,7vw,70px);
+  border-radius:14px;background:var(--card);
+  border:4px solid #c8d4f0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-head);font-size:clamp(20px,3vw,28px);
+  color:var(--navy);cursor:pointer;touch-action:manipulation;
+  transition:all .2s;box-shadow:0 2px 8px var(--shadow);
+  user-select:none;position:relative;
+}
+.num-tile:active{transform:scale(.92);}
+.num-tile.selected{
+  border-color:var(--yellow);background:#fff5cc;
+  box-shadow:0 0 0 4px var(--yellow);transform:scale(1.12);
+}
+.num-tile.placed{
+  background:#d4f7e0;border-color:var(--green);
+  color:var(--green);cursor:default;
+}
+.num-tile.placed::after{content:'✓';position:absolute;font-size:10px;
+  top:2px;right:4px;color:var(--green);}
+
+/* Venn Drop Zones */
+.venn-zones{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;
+  gap:8px;margin:8px 0;}
+.v-zone{
+  min-height:clamp(80px,12vw,120px);border-radius:16px;
+  border:4px dashed #ccc;display:flex;flex-wrap:wrap;
+  align-items:flex-start;justify-content:center;
+  padding:8px 6px;gap:6px;cursor:pointer;
+  touch-action:manipulation;transition:all .2s;
+  position:relative;
+}
+.v-zone-label{
+  position:absolute;top:5px;left:50%;transform:translateX(-50%);
+  font-size:clamp(10px,1.3vw,13px);font-weight:800;
+  white-space:nowrap;pointer-events:none;
+}
+.v-zone.z-a{border-color:var(--orange);background:rgba(255,107,53,.07);}
+.v-zone.z-mid{border-color:var(--purple);background:rgba(155,93,229,.07);}
+.v-zone.z-b{border-color:var(--teal);background:rgba(0,194,168,.07);}
+.v-zone.z-out{border-color:#aaa;background:rgba(0,0,0,.04);}
+.v-zone.active-zone{border-style:solid;filter:brightness(.95);
+  transform:scale(1.03);box-shadow:0 0 0 4px var(--yellow);}
+.v-zone .num-tile{width:46px;height:46px;font-size:18px;margin-top:18px;}
+
+/* ── ACTIVITY 2 – CARROLL SORT ── */
+.monster-bank{
+  display:flex;flex-wrap:wrap;gap:10px;justify-content:center;
+  padding:14px;background:#f7f0ff;border-radius:16px;margin:12px 0;
+  min-height:80px;
+}
+.monster-card{
+  width:clamp(78px,10vw,100px);height:clamp(88px,11vw,112px);
+  border-radius:16px;background:var(--card);
+  border:4px solid #d0bfff;
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:4px;cursor:pointer;
+  touch-action:manipulation;transition:all .2s;
+  box-shadow:0 2px 8px var(--shadow);user-select:none;
+  padding:6px 4px;
+}
+.monster-card span.m-label{font-size:10px;font-weight:800;color:#555;
+  text-align:center;line-height:1.2;}
+.monster-card.m-selected{
+  border-color:var(--yellow);background:#fff5cc;
+  transform:scale(1.1);box-shadow:0 0 0 4px var(--yellow);
+}
+.monster-card.m-placed{
+  background:#e0ffe8;border-color:var(--green);cursor:default;
+}
+.carroll-grid-wrap{max-width:700px;margin:10px auto;width:100%;}
+.carroll-grid{
+  display:grid;
+  grid-template-columns:clamp(80px,12vw,120px) 1fr 1fr;
+  grid-template-rows:auto 1fr 1fr;
+  gap:6px;
+}
+.cg-corner{background:transparent;}
+.cg-col-h{background:var(--teal);color:#fff;font-family:var(--font-head);
+  text-align:center;padding:10px;border-radius:12px;
+  font-size:clamp(12px,1.6vw,17px);}
+.cg-row-h{background:var(--orange);color:#fff;font-family:var(--font-head);
+  display:flex;align-items:center;justify-content:center;
+  text-align:center;padding:8px;border-radius:12px;
+  font-size:clamp(12px,1.6vw,17px);line-height:1.3;}
+.cg-cell{
+  min-height:clamp(90px,13vw,130px);border-radius:14px;
+  border:4px dashed #c8c8c8;background:#fafafa;
+  display:flex;flex-wrap:wrap;align-items:center;
+  justify-content:center;gap:6px;padding:8px;
+  cursor:pointer;touch-action:manipulation;transition:all .2s;
+  position:relative;
+}
+.cg-cell.active-cell{
+  border-style:solid;border-color:var(--yellow);
+  box-shadow:0 0 0 3px var(--yellow);background:#fffbe8;
+}
+.cg-cell .monster-card{
+  width:62px;height:70px;border-width:3px;padding:4px;
+}
+.cg-cell .monster-card span.m-label{font-size:8px;}
+
+/* ── CHECK (QUIZ) ── */
+.quiz-q{font-family:var(--font-head);font-size:clamp(17px,2.3vw,26px);
+  color:var(--navy);margin-bottom:14px;line-height:1.3;}
+.quiz-opts{display:flex;flex-direction:column;gap:10px;}
+.q-opt{
+  padding:14px 20px;border-radius:14px;border:4px solid #e0e0e0;
+  background:#fff;font-size:clamp(14px,1.8vw,19px);font-weight:700;
+  color:#333;cursor:pointer;touch-action:manipulation;
+  transition:all .2s;text-align:left;
+}
+.q-opt:active{transform:scale(.97);}
+.q-opt.correct{border-color:var(--green);background:#e0fff0;color:#007a50;}
+.q-opt.wrong{border-color:var(--pink);background:#fff0f3;color:#c0000a;}
+.q-opt:disabled{cursor:default;}
+.quiz-feedback{font-size:clamp(14px,1.8vw,19px);font-weight:800;
+  padding:12px 18px;border-radius:12px;margin-top:12px;display:none;}
+.quiz-feedback.show{display:block;}
+.quiz-feedback.ok{background:#e0fff5;color:#007a50;}
+.quiz-feedback.err{background:#fff0f0;color:#c0000a;}
+.quiz-score{font-family:var(--font-head);font-size:clamp(22px,3vw,34px);
+  color:var(--purple);text-align:center;margin:14px 0;}
+.q-counter{font-size:clamp(13px,1.6vw,16px);color:#888;font-weight:700;
+  text-align:right;margin-bottom:6px;}
+
+/* ── FINISH (#s7) ── */
+#s7{
+  background:linear-gradient(155deg,#1e2a5e,#2d3d8e,#3a1070);
+  justify-content:center;
+}
+#s7::before{display:none;}
+.finish-title{font-family:var(--font-head);
+  font-size:clamp(28px,4.5vw,54px);color:#fff;text-align:center;
+  margin-bottom:8px;}
+.stars{font-size:clamp(40px,6vw,72px);text-align:center;
+  animation:bounce-stars 1.5s ease-in-out infinite;}
+@keyframes bounce-stars{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.checklist{max-width:560px;margin:16px auto;display:flex;
+  flex-direction:column;gap:10px;}
+.check-item{
+  background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.3);
+  border-radius:14px;padding:14px 18px;display:flex;align-items:center;
+  gap:12px;color:#fff;font-size:clamp(14px,1.7vw,18px);font-weight:700;
+}
+.check-item .ci{font-size:26px;}
+
+/* ── FEEDBACK TOAST ── */
+#toast{
+  position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(60px);
+  background:var(--navy);color:#fff;font-family:var(--font-head);
+  font-size:20px;padding:14px 28px;border-radius:16px;
+  box-shadow:0 6px 24px rgba(0,0,0,.3);z-index:999;
+  transition:transform .3s ease;pointer-events:none;
+}
+#toast.show{transform:translateX(-50%) translateY(0);}
+#toast.toast-ok{background:var(--green);}
+#toast.toast-err{background:var(--pink);}
+
+/* ── ACTIVITY RESULT BANNER ── */
+.result-banner{
+  display:none;text-align:center;padding:16px;border-radius:16px;
+  font-family:var(--font-head);font-size:clamp(20px,3vw,32px);
+  margin-top:14px;width:100%;max-width:900px;position:relative;z-index:1;
+}
+.result-banner.show{display:block;}
+.result-banner.ok{background:#e0fff5;color:#007a50;}
+
+/* misc */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;
+  width:100%;max-width:900px;}
+@media(max-width:600px){.two-col{grid-template-columns:1fr;}}
+.step-row{display:flex;align-items:flex-start;gap:14px;margin-bottom:12px;}
+.step-num{min-width:36px;height:36px;border-radius:50%;
+  background:var(--orange);color:#fff;font-family:var(--font-head);
+  font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.step-text{font-size:clamp(14px,1.8vw,18px);font-weight:700;color:#333;
+  padding-top:4px;line-height:1.5;}
+.section-timer{
+  width:100%;max-width:900px;
+  background:rgba(255,251,240,.95);
+  backdrop-filter:blur(4px);padding:6px 16px;border-radius:12px;
+  font-size:12px;font-weight:800;color:var(--navy);
+  text-align:center;z-index:10;letter-spacing:.3px;
+  box-shadow:0 2px 8px rgba(0,0,0,.07);margin-bottom:14px;
+  position:relative;
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ═══ LEFT NAV ═══ -->
+<nav id="sidenav">
+  <div class="logo">Math<br>10.2</div>
+  <div id="progress-bar-wrap"><div id="progress-bar" style="width:12%"></div></div>
+  <span id="prog-label">1 / 8</span>
+  <div class="nav-sep"></div>
+  <button class="nav-btn active" data-sec="0" onclick="goTo(0)">
+    <span class="icon">🏠</span>Home
+  </button>
+  <button class="nav-btn" data-sec="1" onclick="goTo(1)">
+    <span class="icon">🌡️</span>Warm-Up
+  </button>
+  <button class="nav-btn" data-sec="2" onclick="goTo(2)">
+    <span class="icon">⭕</span>Venn
+  </button>
+  <button class="nav-btn" data-sec="3" onclick="goTo(3)">
+    <span class="icon">📋</span>Carroll
+  </button>
+  <button class="nav-btn" data-sec="4" onclick="goTo(4)">
+    <span class="icon">🔢</span>Sort 1
+  </button>
+  <button class="nav-btn" data-sec="5" onclick="goTo(5)">
+    <span class="icon">🔷</span>Sort 2
+  </button>
+  <button class="nav-btn" data-sec="6" onclick="goTo(6)">
+    <span class="icon">✅</span>Check
+  </button>
+  <button class="nav-btn" data-sec="7" onclick="goTo(7)">
+    <span class="icon">🌟</span>Finish
+  </button>
+  <div class="nav-sep"></div>
+  <div class="prev-next">
+    <button class="pn-btn" onclick="goPrev()" title="Back">◀</button>
+    <button class="pn-btn" onclick="goNext()" title="Next">▶</button>
+  </div>
+</nav>
+
+<!-- ═══ MAIN ═══ -->
+<main id="main">
+
+<!-- ──────────── 0 HOME ──────────── -->
+<section class="section active" id="s0">
+  <span class="home-deco" style="top:5%;left:10%">⭕</span>
+  <span class="home-deco" style="top:60%;right:8%">📊</span>
+  <span class="home-deco" style="top:30%;right:20%">📋</span>
+
+  <div style="text-align:center;position:relative;z-index:1;width:100%;padding:20px 16px;">
+    <div class="home-unit">Cambridge Primary Mathematics · Grade 3 · Unit 10.2</div>
+    <div class="home-title">Venn &amp; Carroll<br>Diagrams</div>
+    <div class="home-icons">⭕ 📋 🎯</div>
+
+    <div class="home-card">
+      <p>Today we learn how to <strong>sort</strong> and <strong>show data</strong> using two special diagrams!</p>
+    </div>
+
+    <div class="home-targets">
+      <span class="target-pill">⭕ Use Venn diagrams</span>
+      <span class="target-pill">📋 Use Carroll diagrams</span>
+      <span class="target-pill">🔍 Sort and compare data</span>
+      <span class="target-pill">💬 Read and explain diagrams</span>
+    </div>
+
+    <div style="margin-top:20px;display:flex;gap:16px;justify-content:center;">
+      <button class="btn btn-orange" onclick="goNext()">▶&nbsp; Start Lesson</button>
+    </div>
+    <div style="color:rgba(255,255,255,.6);font-size:13px;font-weight:700;margin-top:20px;">
+      ⏱ About 40 minutes &nbsp;|&nbsp; 8 sections
+    </div>
+  </div>
+</section>
+
+<!-- ──────────── 1 WARM-UP ──────────── -->
+<section class="section" id="s1">
+  <div class="section-timer">⏱ Section 1 of 8 &nbsp;·&nbsp; ~5 minutes &nbsp;·&nbsp; Warm-Up</div>
+  <div class="s-header">
+    <div class="s-badge" style="background:#fff3cd;">🌡️</div>
+    <div>
+      <div class="s-title">Warm-Up: Let's Sort!</div>
+      <div class="s-subtitle">Think about how we can group things</div>
+    </div>
+  </div>
+
+  <div class="card yellow-bg" style="max-width:900px;">
+    <h3>🐾 Look at these animals!</h3>
+    <p>Tap on the animals that have <strong style="color:var(--sky)">WINGS 🐦</strong>.</p>
+    <div class="animal-grid" id="wings-grid">
+      <div class="animal-card" data-wings="yes" data-big="no" onclick="tapAnimal(this,'wings')">🦋<span class="lbl">butterfly</span></div>
+      <div class="animal-card" data-wings="no" data-big="yes" onclick="tapAnimal(this,'wings')">🐘<span class="lbl">elephant</span></div>
+      <div class="animal-card" data-wings="yes" data-big="yes" onclick="tapAnimal(this,'wings')">🦅<span class="lbl">eagle</span></div>
+      <div class="animal-card" data-wings="no" data-big="no" onclick="tapAnimal(this,'wings')">🐸<span class="lbl">frog</span></div>
+      <div class="animal-card" data-wings="yes" data-big="no" onclick="tapAnimal(this,'wings')">🐝<span class="lbl">bee</span></div>
+      <div class="animal-card" data-wings="no" data-big="yes" onclick="tapAnimal(this,'wings')">🦁<span class="lbl">lion</span></div>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+      <button class="btn btn-teal" onclick="checkWings()">✔ Check My Answer</button>
+      <button class="btn" style="background:#eee;color:#333;" onclick="resetWings()">↩ Reset</button>
+    </div>
+    <div class="wu-result" id="wu-wings-result"></div>
+  </div>
+
+  <div class="card" id="wu-big-card" style="display:none;max-width:900px;">
+    <h3>🦁 Now tap the <strong style="color:var(--purple)">BIG</strong> animals!</h3>
+    <p>(bigger than a cat)</p>
+    <div class="animal-grid" id="big-grid">
+      <div class="animal-card" data-wings="yes" data-big="no" onclick="tapAnimal(this,'big')">🦋<span class="lbl">butterfly</span></div>
+      <div class="animal-card" data-wings="no" data-big="yes" onclick="tapAnimal(this,'big')">🐘<span class="lbl">elephant</span></div>
+      <div class="animal-card" data-wings="yes" data-big="yes" onclick="tapAnimal(this,'big')">🦅<span class="lbl">eagle</span></div>
+      <div class="animal-card" data-wings="no" data-big="no" onclick="tapAnimal(this,'big')">🐸<span class="lbl">frog</span></div>
+      <div class="animal-card" data-wings="yes" data-big="no" onclick="tapAnimal(this,'big')">🐝<span class="lbl">bee</span></div>
+      <div class="animal-card" data-wings="no" data-big="yes" onclick="tapAnimal(this,'big')">🦁<span class="lbl">lion</span></div>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+      <button class="btn btn-teal" onclick="checkBig()">✔ Check My Answer</button>
+      <button class="btn" style="background:#eee;color:#333;" onclick="resetBig()">↩ Reset</button>
+    </div>
+    <div class="wu-result" id="wu-big-result"></div>
+  </div>
+
+  <div class="card" id="wu-think-card" style="display:none;max-width:900px;background:linear-gradient(135deg,#e8f4ff,#f0f8ff);">
+    <h3>🤔 Think About This!</h3>
+    <div class="step-row">
+      <div class="step-num">1</div>
+      <div class="step-text">The <strong>eagle 🦅</strong> has wings <em>and</em> is big.</div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">2</div>
+      <div class="step-text">How can we show <strong>both</strong> groups at the same time?</div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">3</div>
+      <div class="step-text">We need a <strong>special diagram!</strong> 🎯</div>
+    </div>
+
+    <button class="btn btn-orange" style="margin-top:10px;" onclick="goNext()">▶ Let's Learn!</button>
+  </div>
+</section>
+
+<!-- ──────────── 2 LEARN – VENN ──────────── -->
+<section class="section" id="s2">
+  <div class="section-timer">⏱ Section 2 of 8 &nbsp;·&nbsp; ~7 minutes &nbsp;·&nbsp; Learn: Venn Diagrams</div>
+  <div class="s-header">
+    <div class="s-badge" style="background:#ffe8dc;">⭕</div>
+    <div>
+      <div class="s-title">Venn Diagrams</div>
+      <div class="s-subtitle">Two overlapping circles to sort things</div>
+    </div>
+  </div>
+
+  <div class="card teal-bg" style="max-width:900px;">
+    <h3>📖 What is a Venn Diagram?</h3>
+    <div class="step-row"><div class="step-num">1</div>
+      <div class="step-text">A Venn diagram uses <strong>two circles</strong> that <strong>overlap</strong>.</div></div>
+    <div class="step-row"><div class="step-num">2</div>
+      <div class="step-text">Each circle has a <strong>rule</strong> (a label).</div></div>
+    <div class="step-row"><div class="step-num">3</div>
+      <div class="step-text">Things that fit <strong>both rules</strong> go in the <strong>middle</strong>.</div></div>
+    <div class="step-row"><div class="step-num">4</div>
+      <div class="step-text">Things that fit <strong>neither</strong> rule go <strong>outside</strong>.</div></div>
+  </div>
+
+  <div class="card" style="max-width:900px;">
+    <h3>🐾 Example: Animals sorted by Wings and Size</h3>
+
+    <!-- FIXED Venn diagram: circles are 270px wide in a 500px container so they overlap by ~40px each side -->
+    <div class="venn-example-wrap">
+      <div class="venn-example-inner">
+        <!-- Circle A (Wings) -->
+        <div class="ve-circle ve-circle-a"></div>
+        <!-- Circle B (Big) -->
+        <div class="ve-circle ve-circle-b"></div>
+
+        <!-- Labels -->
+        <div class="ve-lbl ve-lbl-a">Has<br>WINGS 🐦</div>
+        <div class="ve-lbl ve-lbl-b">Is<br>BIG 🦁</div>
+        <div class="ve-lbl ve-lbl-mid">BOTH 🔵</div>
+
+        <!-- Wings only: butterfly (left zone ~x55–180) -->
+        <div class="ve-emoji" style="left:55px;top:102px;" title="butterfly – wings only">🦋</div>
+        <!-- Wings only: bee -->
+        <div class="ve-emoji" style="left:110px;top:140px;" title="bee – wings only">🐝</div>
+
+        <!-- BOTH wings + big: eagle (center of overlap ~x247) -->
+        <div class="ve-emoji" style="left:237px;top:108px;" title="eagle – wings AND big">🦅</div>
+
+        <!-- Big only: elephant (right zone ~x320–470) -->
+        <div class="ve-emoji" style="right:90px;top:102px;" title="elephant – big only">🐘</div>
+        <!-- Big only: lion -->
+        <div class="ve-emoji" style="right:55px;top:140px;" title="lion – big only">🦁</div>
+
+        <!-- Outside both: frog -->
+        <div class="ve-outside">🐸 frog – outside both circles (neither)</div>
+      </div>
+    </div>
+
+    <p style="font-size:clamp(13px,1.6vw,16px);background:#f8f8f8;border-radius:10px;padding:10px 14px;">
+      🦋 Bee &amp; Butterfly → <strong style="color:var(--orange)">Wings only</strong> &nbsp;|&nbsp;
+      🦅 Eagle → <strong style="color:var(--purple)">BOTH</strong> &nbsp;|&nbsp;
+      🐘 Elephant &amp; Lion → <strong style="color:var(--teal)">Big only</strong> &nbsp;|&nbsp;
+      🐸 Frog → <strong style="color:#888">Neither</strong>
+    </p>
+
+  </div>
+
+  <div class="two-col">
+    <div class="card" style="background:#fff8e0;">
+      <h3>✅ Venn diagrams are good for...</h3>
+      <ul>
+        <li>Showing <strong>similarities</strong> and <strong>differences</strong></li>
+        <li>Finding things that belong in <strong>both</strong> groups</li>
+        <li>Data with <strong>overlapping</strong> categories</li>
+      </ul>
+    </div>
+    <div class="card" style="background:#fff0f5;">
+      <h3>📝 Remember!</h3>
+      <ul>
+        <li>The <strong>middle</strong> = fits BOTH rules</li>
+        <li>The <strong>left only</strong> = fits rule A only</li>
+        <li>The <strong>right only</strong> = fits rule B only</li>
+        <li><strong>Outside</strong> = fits neither rule</li>
+      </ul>
+    </div>
+  </div>
+
+  <button class="btn btn-orange" onclick="goNext()" style="margin-top:6px;position:relative;z-index:1;">▶ Learn Carroll Diagrams</button>
+</section>
+
+<!-- ──────────── 3 LEARN – CARROLL ──────────── -->
+<section class="section" id="s3">
+  <div class="section-timer">⏱ Section 3 of 8 &nbsp;·&nbsp; ~7 minutes &nbsp;·&nbsp; Learn: Carroll Diagrams</div>
+  <div class="s-header">
+    <div class="s-badge" style="background:#e8f4ff;">📋</div>
+    <div>
+      <div class="s-title">Carroll Diagrams</div>
+      <div class="s-subtitle">A grid to sort things into four groups</div>
+    </div>
+  </div>
+
+  <div class="card teal-bg" style="max-width:900px;">
+    <h3>📖 What is a Carroll Diagram?</h3>
+    <div class="step-row"><div class="step-num">1</div>
+      <div class="step-text">A Carroll diagram is a <strong>grid</strong> (table) with rows and columns.</div></div>
+    <div class="step-row"><div class="step-num">2</div>
+      <div class="step-text">Each row and column has a <strong>Yes/No label</strong>.</div></div>
+    <div class="step-row"><div class="step-num">3</div>
+      <div class="step-text">Every item goes in <strong>exactly one cell</strong> – no overlapping!</div></div>
+    <div class="step-row"><div class="step-num">4</div>
+      <div class="step-text">You look at <strong>two labels</strong> to decide where something goes.</div></div>
+  </div>
+
+
+  <div class="two-col">
+    <div class="card" style="background:#f3edff;">
+      <h3>📋 Carroll vs Venn</h3>
+      <ul>
+        <li><strong>Carroll:</strong> Every item fits ONE cell only</li>
+        <li><strong>Venn:</strong> Items can fit in both circles</li>
+        <li><strong>Carroll:</strong> Uses a grid (rows &amp; columns)</li>
+        <li><strong>Venn:</strong> Uses overlapping circles</li>
+      </ul>
+    </div>
+    <div class="card" style="background:#e8f4ff;">
+      <h3>🤔 Which do I use?</h3>
+      <ul>
+        <li>Use a <strong>Venn</strong> when things can belong to <strong>both</strong> groups</li>
+        <li>Use a <strong>Carroll</strong> when groups are <strong>yes/no</strong> opposites</li>
+        <li>Both are great for <strong>organising data!</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <button class="btn btn-orange" onclick="goNext()" style="margin-top:6px;position:relative;z-index:1;">▶ Activity 1: Sort the Shapes!</button>
+</section>
+
+<!-- ──────────── 4 ACTIVITY 1 – CARROLL SHAPES ──────────── -->
+<section class="section" id="s4">
+  <div class="section-timer">⏱ Section 4 of 8 &nbsp;·&nbsp; ~8 minutes &nbsp;·&nbsp; Activity 1: Carroll Shapes</div>
+  <div class="s-header">
+    <div class="s-badge" style="background:#ffe8dc;">🔷</div>
+    <div>
+      <div class="s-title">Now You Try! Sort These Shapes!</div>
+      <div class="s-subtitle">Tap a shape, then tap the right cell</div>
+    </div>
+  </div>
+  <div class="card" style="max-width:900px;">
+    <h3>🔷 Now You Try! Sort These Shapes!</h3>
+    <p style="font-size:clamp(13px,1.6vw,17px);margin-bottom:14px;">
+      Sort each shape using <strong>two rules</strong>: <em>Is it 2D?</em> and <em>Does it have vertices (corners)?</em><br>
+      <strong>Step 1:</strong> Tap a shape to select it (it turns yellow). &nbsp;&nbsp; <strong>Step 2:</strong> Tap the correct cell!
+    </p>
+    <div class="monster-bank" id="learn-shape-bank"></div>
+  </div>
+
+  <div class="card" style="max-width:900px;padding:18px;">
+    <div class="carroll-grid-wrap">
+      <div class="carroll-grid" id="learn-carroll-grid">
+        <div class="cg-corner"></div>
+        <div class="cg-col-h">Has vertices 🔺</div>
+        <div class="cg-col-h">No vertices ⭕</div>
+        <div class="cg-row-h">2D<br><span style="font-size:11px;">(flat)</span></div>
+        <div class="cg-cell" id="lcell-2dv" onclick="placeLearnShape('2dv')"></div>
+        <div class="cg-cell" id="lcell-2dn" onclick="placeLearnShape('2dn')"></div>
+        <div class="cg-row-h">Not 2D<br><span style="font-size:11px;">(3D solid)</span></div>
+        <div class="cg-cell" id="lcell-3dv" onclick="placeLearnShape('3dv')"></div>
+        <div class="cg-cell" id="lcell-3dn" onclick="placeLearnShape('3dn')"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="learn-carroll-result" class="result-banner"></div>
+  <button class="btn btn-teal" onclick="initLearnCarroll()" style="margin-top:8px;position:relative;z-index:1;">↩ Reset</button>
+
+</section>
+
+<!-- ──────────── 5 ACTIVITY 2 – CARROLL SORT ──────────── -->
+<section class="section" id="s5">
+  <div class="section-timer">⏱ Section 5 of 8 &nbsp;·&nbsp; ~8 minutes &nbsp;·&nbsp; Activity 2: Carroll Sort</div>
+  <div class="s-header">
+    <div class="s-badge" style="background:#f3edff;">👾</div>
+    <div>
+      <div class="s-title">Activity 2: Sort the Creatures!</div>
+      <div class="s-subtitle">Tap a creature, then tap the right cell</div>
+    </div>
+  </div>
+
+  <div class="card purple-bg" style="max-width:900px;padding:16px 20px;">
+    <p style="font-size:clamp(14px,1.7vw,18px);">
+      Sort each creature using its <strong>two features</strong> shown on the card.<br>
+      <strong>Step 1:</strong> Tap a creature to select it (turns yellow). &nbsp; <strong>Step 2:</strong> Tap the correct cell in the grid!
+    </p>
+  </div>
+
+  <div class="card" style="max-width:900px;padding:14px 18px;">
+    <h3 style="margin-bottom:10px;">Creatures to sort:</h3>
+    <div class="monster-bank" id="monster-bank"></div>
+  </div>
+
+  <div class="card" style="max-width:900px;padding:18px;">
+    <div class="carroll-grid-wrap">
+      <div class="carroll-grid" id="carroll-grid">
+        <div class="cg-corner"></div>
+        <div class="cg-col-h">Has Horns 🦄</div>
+        <div class="cg-col-h">No Horns 🙅</div>
+        <div class="cg-row-h">Has Spots 🔵</div>
+        <div class="cg-cell" id="cell-hs" onclick="placeMonster('hs')"></div>
+        <div class="cg-cell" id="cell-ns" onclick="placeMonster('ns')"></div>
+        <div class="cg-row-h">No Spots ✨</div>
+        <div class="cg-cell" id="cell-hn" onclick="placeMonster('hn')"></div>
+        <div class="cg-cell" id="cell-nn" onclick="placeMonster('nn')"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="carroll-result" class="result-banner"></div>
+  <div class="teacher-tip" style="max-width:900px;position:relative;z-index:1;">Ask: "How many creatures have BOTH horns and spots?" Discuss counting and comparing Carroll diagram cells.</div>
+  <button class="btn btn-teal" onclick="resetCarrollActivity()" style="margin-top:8px;position:relative;z-index:1;">↩ Reset Activity</button>
+</section>
+
+<!-- ──────────── 6 CHECK ──────────── -->
+<section class="section" id="s6">
+  <div class="section-timer">⏱ Section 6 of 8 &nbsp;·&nbsp; ~5 minutes &nbsp;·&nbsp; Mini Check</div>
+  <div class="s-header">
+    <div class="s-badge" style="background:#e0fff0;">✅</div>
+    <div>
+      <div class="s-title">Mini Check!</div>
+      <div class="s-subtitle">Answer the questions – tap your answer</div>
+    </div>
+  </div>
+
+  <div class="card" style="max-width:900px;" id="quiz-card">
+    <div class="q-counter" id="q-counter">Question 1 of 5</div>
+    <div class="quiz-q" id="quiz-q"></div>
+    <div class="quiz-opts" id="quiz-opts"></div>
+    <div class="quiz-feedback" id="quiz-fb"></div>
+    <button class="btn btn-orange" id="q-next-btn" onclick="nextQuestion()" style="display:none;margin-top:14px;">▶ Next Question</button>
+  </div>
+
+  <div class="card" id="quiz-done-card" style="display:none;max-width:900px;text-align:center;">
+    <div style="font-size:50px;margin-bottom:8px;">🎉</div>
+    <div class="quiz-score" id="quiz-score-display"></div>
+    <p style="font-size:clamp(14px,1.8vw,20px);font-weight:700;" id="quiz-message"></p>
+    <div style="display:flex;gap:12px;justify-content:center;margin-top:16px;">
+      <button class="btn btn-teal" onclick="restartQuiz()">↩ Try Again</button>
+      <button class="btn btn-orange" onclick="goNext()">▶ Finish!</button>
+    </div>
+  </div>
+</section>
+
+<!-- ──────────── 7 FINISH ──────────── -->
+<section class="section" id="s7">
+  <div style="text-align:center;position:relative;z-index:1;width:100%;padding-top:10px;">
+    <div class="stars">⭐ ⭐ ⭐</div>
+    <div class="finish-title">Great Work! 🎉</div>
+    <div style="color:rgba(255,255,255,.85);font-size:clamp(14px,1.8vw,20px);
+      font-weight:700;margin-bottom:16px;">Look what you can do now!</div>
+
+    <div class="checklist">
+      <div class="check-item"><span class="ci">⭕</span>
+        <span>I can <strong>record, organise</strong> and <strong>show data</strong> using a Venn diagram.</span></div>
+      <div class="check-item"><span class="ci">📋</span>
+        <span>I can <strong>sort items</strong> into a Carroll diagram using two rules.</span></div>
+      <div class="check-item"><span class="ci">🔍</span>
+        <span>I can <strong>interpret data</strong> and find things that are the <strong>same</strong> or <strong>different</strong>.</span></div>
+      <div class="check-item"><span class="ci">💬</span>
+        <span>I can <strong>explain</strong> which diagram is better for different types of data.</span></div>
+    </div>
+
+    <div style="background:rgba(255,255,255,.15);border-radius:18px;padding:18px 24px;
+      max-width:540px;margin:16px auto;border:2px solid rgba(255,255,255,.25);">
+      <div style="font-family:var(--font-head);font-size:clamp(18px,2.5vw,26px);
+        color:var(--yellow);margin-bottom:8px;">🧠 Think Like a Mathematician!</div>
+      <p style="color:rgba(255,255,255,.92);font-size:clamp(13px,1.7vw,17px);font-weight:700;line-height:1.5;">
+        Can you make a poster showing all the ways to record data? Explain when to use each method!
+      </p>
+    </div>
+
+
+
+    <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:16px;">
+      <button class="btn btn-orange" onclick="goTo(0)">🏠 Home</button>
+      <button class="btn btn-teal" onclick="goTo(4)">🔢 Redo Activity 1</button>
+      <button class="btn btn-purple" onclick="goTo(5)">🔷 Redo Activity 2</button>
+    </div>
+  </div>
+</section>
+
+</main>
+</div><!-- end #app -->
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════
+let currentSection = 0;
+const totalSections = 8;
+const sectionIds = ['s0','s1','s2','s3','s4','s5','s6','s7'];
+
+function goTo(idx) {
+  if(idx < 0 || idx >= totalSections) return;
+  document.getElementById(sectionIds[currentSection]).classList.remove('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  currentSection = idx;
+  const el = document.getElementById(sectionIds[idx]);
+  el.classList.add('active');
+  document.getElementById('main').scrollTo({top:0,behavior:'smooth'});
+  const btn = document.querySelector(`.nav-btn[data-sec="${idx}"]`);
+  if(btn) btn.classList.add('active');
+  const pct = Math.round(((idx+1)/totalSections)*100);
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = (idx+1) + ' / ' + totalSections;
+  if(idx === 3) initLearnCarroll();
+  if(idx === 4) initVennActivity();
+  if(idx === 5) initCarrollActivity();
+  if(idx === 6) initQuiz();
+}
+function goNext(){ goTo(currentSection+1); }
+function goPrev(){ goTo(currentSection-1); }
+
+// ═══════════════════════════════════════════
+//  WARM-UP
+// ═══════════════════════════════════════════
+function tapAnimal(el, type) {
+  const cls = type==='wings' ? 'sel-wings' : 'sel-big';
+  el.classList.toggle(cls);
+}
+function checkWings(){
+  const cards = document.querySelectorAll('#wings-grid .animal-card');
+  let ok = true;
+  cards.forEach(c=>{
+    const isWings = c.dataset.wings==='yes';
+    const isSel = c.classList.contains('sel-wings');
+    if(isWings !== isSel) ok=false;
+  });
+  const r = document.getElementById('wu-wings-result');
+  if(ok){
+    r.textContent='✅ Correct! Butterfly 🦋, Eagle 🦅 and Bee 🐝 have wings!';
+    r.className='wu-result show ok';
+    setTimeout(()=>{ document.getElementById('wu-big-card').style.display='block'; },800);
+  } else {
+    r.textContent='❌ Not quite! Check again – which animals fly with wings?';
+    r.className='wu-result show err';
+  }
+}
+function resetWings(){
+  document.querySelectorAll('#wings-grid .animal-card').forEach(c=>c.className='animal-card');
+  document.getElementById('wu-wings-result').className='wu-result';
+}
+function checkBig(){
+  const cards = document.querySelectorAll('#big-grid .animal-card');
+  let ok=true;
+  cards.forEach(c=>{
+    const isBig = c.dataset.big==='yes';
+    const isSel = c.classList.contains('sel-big');
+    if(isBig!==isSel) ok=false;
+  });
+  const r = document.getElementById('wu-big-result');
+  if(ok){
+    r.textContent='✅ Correct! Elephant 🐘, Eagle 🦅 and Lion 🦁 are big!';
+    r.className='wu-result show ok';
+    setTimeout(()=>{ document.getElementById('wu-think-card').style.display='block'; },800);
+  } else {
+    r.textContent='❌ Try again! Big animals are larger than a cat.';
+    r.className='wu-result show err';
+  }
+}
+function resetBig(){
+  document.querySelectorAll('#big-grid .animal-card').forEach(c=>c.className='animal-card');
+  document.getElementById('wu-big-result').className='wu-result';
+}
+
+// ═══════════════════════════════════════════
+//  ACTIVITY 1 – VENN SORT
+// ═══════════════════════════════════════════
+// Circle A: Even numbers → 2,4,6,8,10
+// Circle B: Less than 6  → 1,2,3,4,5
+// Zone mapping:
+//   a   = even only    → 6, 8, 10
+//   mid = even AND <6  → 2, 4
+//   b   = <6 only      → 1, 3, 5
+//   out = neither      → 7, 9
+const vennNumbers = [
+  {n:1,zone:'b'},{n:2,zone:'mid'},{n:3,zone:'b'},{n:4,zone:'mid'},
+  {n:5,zone:'b'},{n:6,zone:'a'},{n:7,zone:'out'},{n:8,zone:'a'},
+  {n:9,zone:'out'},{n:10,zone:'a'}
+];
+let vennSelected=null;
+let vennPlaced={};
+
+function initVennActivity(){
+  vennSelected=null; vennPlaced={};
+  const bank=document.getElementById('num-bank');
+  bank.innerHTML='';
+  vennNumbers.forEach(item=>{
+    const t=document.createElement('div');
+    t.className='num-tile'; t.id='nt-'+item.n;
+    t.textContent=item.n; t.dataset.n=item.n;
+    t.addEventListener('pointerdown',()=>selectNum(item.n));
+    bank.appendChild(t);
+  });
+  ['z-a','z-mid','z-b','z-out'].forEach(id=>{
+    const z=document.getElementById(id);
+    z.querySelectorAll('.num-tile').forEach(el=>el.remove());
+    z.classList.remove('active-zone');
+  });
+  document.getElementById('venn-result').classList.remove('show');
+}
+
+function selectNum(n){
+  if(vennPlaced[n]) return;
+  if(vennSelected===n){ vennSelected=null; clearZoneHighlight(); updateNumStyle(); return; }
+  vennSelected=n;
+  updateNumStyle();
+  highlightZones();
+}
+function updateNumStyle(){
+  vennNumbers.forEach(item=>{
+    const t=document.getElementById('nt-'+item.n);
+    if(!t) return;
+    t.classList.remove('selected');
+    if(item.n===vennSelected) t.classList.add('selected');
+  });
+}
+function highlightZones(){
+  ['z-a','z-mid','z-b','z-out'].forEach(id=>{
+    document.getElementById(id).classList.add('active-zone');
+  });
+}
+function clearZoneHighlight(){
+  ['z-a','z-mid','z-b','z-out'].forEach(id=>{
+    document.getElementById(id).classList.remove('active-zone');
+  });
+}
+function placeNum(zone){
+  if(vennSelected===null){ showToast('Tap a number first! 👆',''); return; }
+  const n=vennSelected;
+  const item=vennNumbers.find(i=>i.n===n);
+  clearZoneHighlight();
+  vennSelected=null;
+  if(item.zone===zone){
+    vennPlaced[n]=zone;
+    const orig=document.getElementById('nt-'+n);
+    if(orig) orig.classList.add('placed');
+    const zoneEl=document.getElementById('z-'+zone);
+    const mini=document.createElement('div');
+    mini.className='num-tile placed'; mini.textContent=n;
+    mini.style.cursor='default'; mini.style.marginTop='18px';
+    zoneEl.appendChild(mini);
+    showToast('✅ Correct!','toast-ok');
+    if(Object.keys(vennPlaced).length===vennNumbers.length){
+      const rb=document.getElementById('venn-result');
+      rb.textContent='🎉 Amazing! You sorted all 10 numbers correctly!';
+      rb.className='result-banner show ok';
+    }
+  } else {
+    showToast('❌ Not quite – try again!','toast-err');
+    updateNumStyle();
+  }
+}
+function resetVennActivity(){ initVennActivity(); }
+
+// ═══════════════════════════════════════════
+//  LEARN SLIDE – CARROLL DIAGRAM (s3) – interactive
+// ═══════════════════════════════════════════
+const learnShapes = [
+  {id:'sh1', label:'Rectangle', cell:'2dv'},
+  {id:'sh2', label:'Cube',      cell:'3dv'},
+  {id:'sh3', label:'Circle',    cell:'2dn'},
+  {id:'sh4', label:'Cylinder',  cell:'3dn'},
+  {id:'sh5', label:'Triangle',  cell:'2dv'},
+  {id:'sh6', label:'Pentagon',  cell:'2dv'},
+  {id:'sh7', label:'Hexagon',   cell:'2dv'},
+  {id:'sh8', label:'Octagon',   cell:'2dv'},
+];
+let learnSelected=null;
+let learnPlaced={};
+
+function initLearnCarroll(){
+  learnSelected=null; learnPlaced={};
+  const bank=document.getElementById('learn-shape-bank');
+  if(!bank) return;
+  bank.innerHTML='';
+  learnShapes.forEach(m=>{
+    const c=document.createElement('div');
+    c.className='monster-card'; c.id='lmc-'+m.id;
+    c.innerHTML=makeShapeSVG(m.id)+`<span class="m-label">${m.label}</span>`;
+    c.addEventListener('pointerdown',()=>selectLearnShape(m.id));
+    bank.appendChild(c);
+  });
+  ['2dv','2dn','3dv','3dn'].forEach(k=>{
+    const cell=document.getElementById('lcell-'+k);
+    if(cell){ cell.querySelectorAll('.monster-card').forEach(el=>el.remove()); cell.classList.remove('active-cell'); }
+  });
+  const rb=document.getElementById('learn-carroll-result');
+  if(rb) rb.classList.remove('show');
+}
+function selectLearnShape(id){
+  if(learnPlaced[id]) return;
+  if(learnSelected===id){ learnSelected=null; clearLearnCellHighlight(); updateLearnStyle(); return; }
+  learnSelected=id;
+  updateLearnStyle();
+  highlightLearnCells();
+}
+function updateLearnStyle(){
+  learnShapes.forEach(m=>{
+    const c=document.getElementById('lmc-'+m.id);
+    if(!c) return;
+    c.classList.remove('m-selected');
+    if(m.id===learnSelected) c.classList.add('m-selected');
+  });
+}
+function highlightLearnCells(){
+  ['2dv','2dn','3dv','3dn'].forEach(k=>{
+    const el=document.getElementById('lcell-'+k);
+    if(el) el.classList.add('active-cell');
+  });
+}
+function clearLearnCellHighlight(){
+  ['2dv','2dn','3dv','3dn'].forEach(k=>{
+    const el=document.getElementById('lcell-'+k);
+    if(el) el.classList.remove('active-cell');
+  });
+}
+function placeLearnShape(cellKey){
+  if(learnSelected===null){ showToast('Tap a shape first! 👆',''); return; }
+  const id=learnSelected;
+  const m=learnShapes.find(x=>x.id===id);
+  clearLearnCellHighlight();
+  learnSelected=null;
+  if(m.cell===cellKey){
+    learnPlaced[id]=cellKey;
+    const orig=document.getElementById('lmc-'+id);
+    if(orig) orig.classList.add('m-placed');
+    const cellEl=document.getElementById('lcell-'+cellKey);
+    const mini=document.createElement('div');
+    mini.className='monster-card m-placed';
+    mini.style.cursor='default';
+    mini.innerHTML=makeShapeSVG(id)+`<span class="m-label">${m.label}</span>`;
+    cellEl.appendChild(mini);
+    showToast('✅ Correct!','toast-ok');
+    if(Object.keys(learnPlaced).length===learnShapes.length){
+      const rb=document.getElementById('learn-carroll-result');
+      rb.textContent='🎉 Brilliant! You sorted all shapes correctly!';
+      rb.className='result-banner show ok';
+    }
+  } else {
+    showToast('❌ Try again!','toast-err');
+    updateLearnStyle();
+  }
+}
+
+function makeShapeSVG(id) {
+  const svgs = {
+    'sh1': `<svg width="50" height="34" viewBox="0 0 50 34"><rect x="1" y="2" width="48" height="30" rx="5" fill="#ffd166" stroke="#c09000" stroke-width="2"/></svg>`,
+    'sh2': `<svg width="48" height="50" viewBox="0 0 48 50">
+      <polygon points="12,27 36,27 36,46 12,46" fill="#f72585"/>
+      <polygon points="12,27 22,13 46,13 36,27" fill="#c01060"/>
+      <polygon points="36,27 46,13 46,32 36,46" fill="#900848"/>
+    </svg>`,
+    'sh3': `<svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#9b5de5" stroke="#7030c0" stroke-width="2"/></svg>`,
+    'sh4': `<svg width="44" height="50" viewBox="0 0 44 50">
+      <ellipse cx="22" cy="9" rx="18" ry="7" fill="#4cc9f0" stroke="#2090b0" stroke-width="1.5"/>
+      <rect x="4" y="9" width="36" height="30" fill="#38b0d0"/>
+      <ellipse cx="22" cy="39" rx="18" ry="7" fill="#2090b0"/>
+    </svg>`,
+    'sh5': `<svg width="46" height="44" viewBox="0 0 46 44"><polygon points="23,2 44,42 2,42" fill="#06d6a0" stroke="#04a070" stroke-width="2"/></svg>`,
+    'sh6': `<svg width="46" height="46" viewBox="0 0 46 46"><polygon points="23,2 43,15 36,40 10,40 3,15" fill="#ff6b35" stroke="#c04000" stroke-width="2"/></svg>`,
+    'sh7': `<svg width="46" height="46" viewBox="0 0 46 46"><polygon points="23,3 41,13 41,33 23,43 5,33 5,13" fill="#6c63ff" stroke="#4040c0" stroke-width="2"/></svg>`,
+    'sh8': `<svg width="46" height="46" viewBox="0 0 46 46"><polygon points="14,3 32,3 43,14 43,32 32,43 14,43 3,32 3,14" fill="#e63946" stroke="#a01020" stroke-width="2"/></svg>`,
+  };
+  if (svgs[id]) return svgs[id];
+  const emojis = {
+    'm1':'👾','m2':'🤖','m3':'👽','m4':'🐊','m5':'🦏','m6':'🐉','m7':'🐙','m8':'🦑'
+  };
+  if (emojis[id]) {
+    return `<div style="width:52px;height:52px;display:flex;align-items:center;justify-content:center;font-size:32px;line-height:1">${emojis[id]}</div>`;
+  }
+  return '';
+}
+
+// ═══════════════════════════════════════════
+//  ACTIVITY 2 – CARROLL SORT
+// ═══════════════════════════════════════════
+// FIXED creature set – each emoji matches its properties accurately:
+//   hs  = horns + spots
+//   ns  = no horns + spots
+//   hn  = horns + no spots
+//   nn  = no horns + no spots
+const monsters = [
+  // hs: horns & spots
+  {id:'m1',emoji:'👾',horns:true, spots:true, cell:'hs',label:'🦄 horns\n🔵 spots'},
+  {id:'m2',emoji:'🤖',horns:true, spots:true, cell:'hs',label:'🦄 horns\n🔵 spots'},
+  // ns: no horns & spots
+  {id:'m3',emoji:'👽',horns:false,spots:true, cell:'ns',label:'🙅 no horns\n🔵 spots'},
+  {id:'m4',emoji:'🐊',horns:false,spots:true, cell:'ns',label:'🙅 no horns\n🔵 spots'},
+  // hn: horns & no spots  – 🦏 rhino has a clear horn; 🐉 dragon has horns
+  {id:'m5',emoji:'🦏',horns:true, spots:false,cell:'hn',label:'🦄 horns\n✨ no spots'},
+  {id:'m6',emoji:'🐉',horns:true, spots:false,cell:'hn',label:'🦄 horns\n✨ no spots'},
+  // nn: no horns & no spots
+  {id:'m7',emoji:'🐙',horns:false,spots:false,cell:'nn',label:'🙅 no horns\n✨ no spots'},
+  {id:'m8',emoji:'🦑',horns:false,spots:false,cell:'nn',label:'🙅 no horns\n✨ no spots'},
+];
+let monsterSelected=null;
+let monsterPlaced={};
+
+function initCarrollActivity(){
+  monsterSelected=null; monsterPlaced={};
+  const bank=document.getElementById('monster-bank');
+  bank.innerHTML='';
+  monsters.forEach(m=>{
+    const c=document.createElement('div');
+    c.className='monster-card'; c.id='mc-'+m.id;
+    const lines=m.label.split('\n');
+    c.innerHTML=`${m.emoji}<span class="m-label">${lines[0]}<br>${lines[1]}</span>`;
+    c.addEventListener('pointerdown',()=>selectMonster(m.id));
+    bank.appendChild(c);
+  });
+  ['cell-hs','cell-ns','cell-hn','cell-nn'].forEach(id=>{
+    const cell=document.getElementById(id);
+    cell.querySelectorAll('.monster-card').forEach(el=>el.remove());
+    cell.classList.remove('active-cell');
+  });
+  document.getElementById('carroll-result').classList.remove('show');
+}
+
+function selectMonster(id){
+  if(monsterPlaced[id]) return;
+  if(monsterSelected===id){ monsterSelected=null; clearCellHighlight(); updateMonsterStyle(); return; }
+  monsterSelected=id;
+  updateMonsterStyle();
+  highlightCells();
+}
+function updateMonsterStyle(){
+  monsters.forEach(m=>{
+    const c=document.getElementById('mc-'+m.id);
+    if(!c) return;
+    c.classList.remove('m-selected');
+    if(m.id===monsterSelected) c.classList.add('m-selected');
+  });
+}
+function highlightCells(){
+  ['cell-hs','cell-ns','cell-hn','cell-nn'].forEach(id=>{
+    document.getElementById(id).classList.add('active-cell');
+  });
+}
+function clearCellHighlight(){
+  ['cell-hs','cell-ns','cell-hn','cell-nn'].forEach(id=>{
+    document.getElementById(id).classList.remove('active-cell');
+  });
+}
+function placeMonster(cell){
+  if(monsterSelected===null){ showToast('Tap a creature first! 👆',''); return; }
+  const id=monsterSelected;
+  const m=monsters.find(x=>x.id===id);
+  clearCellHighlight();
+  monsterSelected=null;
+  if(m.cell===cell){
+    monsterPlaced[id]=cell;
+    const orig=document.getElementById('mc-'+id);
+    if(orig) orig.classList.add('m-placed');
+    const cellEl=document.getElementById('cell-'+cell);
+    const mini=document.createElement('div');
+    mini.className='monster-card m-placed';
+    mini.style.cursor='default';
+    const lines=m.label.split('\n');
+    mini.innerHTML=`${m.emoji}<span class="m-label">${lines[0]}<br>${lines[1]}</span>`;
+    cellEl.appendChild(mini);
+    showToast('✅ Correct!','toast-ok');
+    if(Object.keys(monsterPlaced).length===monsters.length){
+      const rb=document.getElementById('carroll-result');
+      rb.textContent='🎉 Brilliant! All creatures sorted correctly!';
+      rb.className='result-banner show ok';
+    }
+  } else {
+    showToast('❌ Try again!','toast-err');
+    updateMonsterStyle();
+  }
+}
+function resetCarrollActivity(){ initCarrollActivity(); }
+
+// ═══════════════════════════════════════════
+//  QUIZ
+// ═══════════════════════════════════════════
+const questions = [
+  {
+    q:'In a Venn diagram, where do things that belong to BOTH groups go?',
+    opts:['Outside the circles','In the middle (overlap)','In the left circle only','In the right circle only'],
+    ans:1,expl:'✅ Things that belong to BOTH groups go in the middle – the overlap section!'
+  },
+  {
+    q:'A Carroll diagram uses...',
+    opts:['Two overlapping circles','A bar chart with numbers','A grid with YES and NO labels','A picture graph'],
+    ans:2,expl:'✅ A Carroll diagram is a grid where each row and column has a Yes/No label!'
+  },
+  {
+    q:'The number 4 is even AND less than 6. In a Venn diagram with "Even numbers" and "Numbers less than 6", where does 4 go?',
+    opts:['Only in the Even circle','Only in the Less than 6 circle','In the overlap (middle)','Outside both circles'],
+    ans:2,expl:'✅ 4 is BOTH even and less than 6, so it goes in the overlap!'
+  },
+  {
+    q:'Which type of diagram is BEST when every item can only fit in ONE cell?',
+    opts:['Venn diagram','Carroll diagram','Bar chart','Tally chart'],
+    ans:1,expl:'✅ A Carroll diagram puts every item in exactly ONE cell – no overlap!'
+  },
+  {
+    q:'In a Carroll diagram with "Has vertices / No vertices" and "2D / Not 2D", where does a TRIANGLE go?',
+    opts:['2D + Has vertices','2D + No vertices','Not 2D + Has vertices','Not 2D + No vertices'],
+    ans:0,expl:'✅ A triangle is a flat (2D) shape and has 3 corners (vertices), so it goes in "2D + Has vertices"!'
+  }
+];
+let qIdx=0,score=0;
+
+function initQuiz(){
+  qIdx=0; score=0;
+  document.getElementById('quiz-card').style.display='block';
+  document.getElementById('quiz-done-card').style.display='none';
+  showQuestion();
+}
+function showQuestion(){
+  const q=questions[qIdx];
+  document.getElementById('q-counter').textContent=`Question ${qIdx+1} of ${questions.length}`;
+  document.getElementById('quiz-q').textContent=q.q;
+  const opts=document.getElementById('quiz-opts');
+  opts.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const btn=document.createElement('button');
+    btn.className='q-opt'; btn.textContent=o;
+    btn.addEventListener('pointerdown',()=>answerQ(i));
+    opts.appendChild(btn);
+  });
+  const fb=document.getElementById('quiz-fb');
+  fb.className='quiz-feedback'; fb.textContent='';
+  document.getElementById('q-next-btn').style.display='none';
+}
+function answerQ(chosen){
+  const q=questions[qIdx];
+  const opts=document.querySelectorAll('.q-opt');
+  opts.forEach(b=>{b.disabled=true;b.style.pointerEvents='none';});
+  const fb=document.getElementById('quiz-fb');
+  if(chosen===q.ans){
+    opts[chosen].classList.add('correct');
+    score++;
+    fb.textContent=q.expl;
+    fb.className='quiz-feedback show ok';
+    showToast('✅ Correct!','toast-ok');
+  } else {
+    opts[chosen].classList.add('wrong');
+    opts[q.ans].classList.add('correct');
+    fb.textContent='❌ Not quite! '+q.expl;
+    fb.className='quiz-feedback show err';
+    showToast('❌ Try again next time!','toast-err');
+  }
+  document.getElementById('q-next-btn').style.display='inline-flex';
+}
+function nextQuestion(){
+  qIdx++;
+  if(qIdx<questions.length){
+    showQuestion();
+  } else {
+    document.getElementById('quiz-card').style.display='none';
+    const done=document.getElementById('quiz-done-card');
+    done.style.display='block';
+    const msgs=[
+      'Keep practising – you will get there! 💪',
+      'Good effort! Review the lesson and try again! 📖',
+      'Well done! You understand diagrams! 🎉',
+      'Excellent! You are a diagram expert! 🏆',
+      'Perfect score! Outstanding mathematician! 🌟'
+    ];
+    const mIdx=score>=5?4:score>=4?3:score>=3?2:score>=2?1:0;
+    document.getElementById('quiz-score-display').textContent=`Your score: ${score} / ${questions.length}`;
+    document.getElementById('quiz-message').textContent=msgs[mIdx];
+  }
+}
+function restartQuiz(){ initQuiz(); }
+
+// ═══════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════
+let toastTimer;
+function showToast(msg,type){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.className='show '+(type||'');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{t.className='';},2200);
+}
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+document.addEventListener('DOMContentLoaded',()=>{ goTo(0); });
+</script>
+</body>
+</html>
